@@ -17,7 +17,6 @@ const string EMPLOYEE = "employee";
 struct task_t {
     string name;
     unsigned int priority;
-    string status;
     vector<string> employees;
 };
 
@@ -92,7 +91,6 @@ void takeCommand(system_t &system, string command) {
 void addTask(system_t &system) {
     task_t task;
     cin >> task.name >> task.priority;
-    task.status = "Todo";
     system.todo_tasks_list.push_back(task);
 }
 
@@ -118,7 +116,6 @@ void assignEmployee(system_t &system) {
     }
     for(todo_task_it; todo_task_it != system.todo_tasks_list.end(); todo_task_it++) {
         if(todo_task_it->name == task_name) {
-            todo_task_it->status == "Ongoing";
             todo_task_it->employees.push_back(employee_name);
             todoToOngoing(system, *todo_task_it);
             system.todo_tasks_list.erase(todo_task_it);
@@ -148,9 +145,10 @@ void finishTask(system_t &system) {
     vector<task_t>::iterator task_iterator = system.ongoing_tasks_list.begin();
     for(task_iterator; task_iterator != system.ongoing_tasks_list.end(); task_iterator++) {
         if(task_iterator->name == task_name) {
+            addEmployeeDone(system, *task_iterator);
             system.ongoing_tasks_list.erase(task_iterator);
             system.done_tasks++;
-            addEmployeeDone(system, *task_iterator);
+            break;
         }
     } 
 }
@@ -161,6 +159,7 @@ void addEmployeeDone(system_t &system, task_t done_task) {
     for(string employee_name : done_task.employees) {
         employee_iterator = findEmployee(system, employee_name);
         task_name_iterator = find(employee_iterator->tasks.begin(), employee_iterator->tasks.end(), done_task.name);
+        employee_iterator->tasks.erase(task_name_iterator);
         employee_iterator->done_tasks++;
     }
 }
@@ -227,4 +226,5 @@ vector<employee_t>::iterator findEmployee(system_t &system, string employee_name
             return employee;
         }
     }
+    return system.employees_list.end();
 }
